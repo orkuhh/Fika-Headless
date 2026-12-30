@@ -97,10 +97,12 @@ public class SceneModificationHandler : MonoBehaviour
             }
 
             // Check for protected components we absolutely cannot unload, these would break the game someway or another.
+            var gameObject = renderer.gameObject;
+            string name = gameObject.name.ToLower();
             bool hasProtectedRenderer = false;
             foreach (Type componentType in _protectedComponents)
             {
-                if (renderer.gameObject.GetComponent(componentType.ToIl2Cpp()) != null || renderer.gameObject.name.ToLower().Contains("door") || renderer.gameObject.name.ToLower().Contains("glass"))
+                if (gameObject.GetComponent(componentType.ToIl2Cpp()) != null || name.Contains("door") || name.Contains("glass"))
                 {
                     hasProtectedRenderer = true;
                     break;
