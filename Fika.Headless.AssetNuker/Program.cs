@@ -148,7 +148,8 @@ namespace Fika.Headless.AssetNuker
             }
 
             Span<byte> buffer = stackalloc byte[_signatureLength];
-            using (FileStream fileStream = new(fileInfo.FullName, FileMode.Open, FileAccess.Read, FileShare.Read))
+            // Read only the signature without allocating a read-ahead buffer per file.
+            using (FileStream fileStream = new(fileInfo.FullName, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 1))
             {
                 fileStream.ReadExactly(buffer);
 
@@ -167,12 +168,10 @@ namespace Fika.Headless.AssetNuker
             ConcurrentBag<FileInfo> fileInfos = [];
 
             string rootPath = Path.Combine(_runningDirectory.FullName, "EscapeFromTarkov_Data");
-            IEnumerable<string> filePaths = Directory.EnumerateFiles(rootPath, "*.*", SearchOption.AllDirectories);
+            IEnumerable<FileInfo> files = new DirectoryInfo(rootPath).EnumerateFiles("*.*", SearchOption.AllDirectories);
 
-            await Parallel.ForEachAsync(filePaths, _parallelOptions, (item, cancellationToken) =>
+            await Parallel.ForEachAsync(files, _parallelOptions, (fileInfo, cancellationToken) =>
             {
-                FileInfo fileInfo = new(item);
-
                 if (IsValidFile(fileInfo))
                 {
                     fileInfos.Add(fileInfo);
