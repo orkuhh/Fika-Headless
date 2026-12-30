@@ -11,17 +11,9 @@ public class ValidateFormatPatch3 : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        MethodInfo[] methods = typeof(Texture).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-
-        foreach (MethodInfo method in methods)
-        {
-            if (method.Name == "ValidateFormat" && method.GetParameters().Length == 2 && method.GetParameters()[0].ParameterType == typeof(GraphicsFormat))
-            {
-                return method;
-            }
-        }
-
-        return null;
+        return typeof(Texture).GetMethod(nameof(Texture.ValidateFormat),
+            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.ExactBinding,
+            [typeof(GraphicsFormat), typeof(GraphicsFormatUsage)]);
     }
 
     [PatchPostfix]
