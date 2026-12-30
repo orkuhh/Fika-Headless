@@ -13,7 +13,6 @@ using Fika.Core.Networking;
 using Fika.Core.Networking.Packets.Communication;
 using JsonType;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Fika.Headless.Classes;
@@ -115,15 +114,27 @@ public class FikaHeadlessTransitController : TransitController
             return false;
         }
         IEnumerable<Item> playerItems = player.InventoryController.Inventory.GetPlayerItems(EPlayerItems.Equipment);
-        Item item = playerItems?
-            .Where(item => player.InventoryController.Examined(item) && accessKeys.Contains(item.StringTemplateId))
-            .FirstOrDefault();
-        if (item == null)
+        if (playerItems == null)
         {
             return false;
         }
-        keyId = item.Id;
-        return true;
+        foreach (var item in playerItems)
+        {
+            if (!player.InventoryController.Examined(item))
+            {
+                continue;
+            }
+            string templateId = item.StringTemplateId;
+            foreach (var accessKey in accessKeys)
+            {
+                if (accessKey == templateId)
+                {
+                    keyId = item.Id;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private bool method_10(int pointId, out string[] accessKeys)
