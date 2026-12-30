@@ -68,6 +68,25 @@ public class SceneModificationHandler : MonoBehaviour
 			typeof(WireSplineGenerator)
     ];
 
+    private static bool IsProtectedRenderer(GameObject gameObject)
+    {
+        string name = gameObject.name.ToLower();
+        if (name.Contains("door") || name.Contains("glass"))
+        {
+            return true;
+        }
+
+        foreach (Type componentType in _protectedComponents)
+        {
+            if (gameObject.GetComponent(componentType) != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void DestroyRenderers(GameObject prefab)
     {
         Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
@@ -86,16 +105,7 @@ public class SceneModificationHandler : MonoBehaviour
 
         foreach (Renderer renderer in renderers)
         {
-            // Check for protected components we absolutely cannot unload, these would break the game someway or another.
-            bool hasProtectedRenderer = false;
-            foreach (Type componentType in _protectedComponents)
-            {
-                if (renderer.gameObject.GetComponent(componentType) != null || renderer.gameObject.name.ToLower().Contains("door") || renderer.gameObject.name.ToLower().Contains("glass"))
-                {
-                    hasProtectedRenderer = true;
-                    break;
-                }
-            }
+            bool hasProtectedRenderer = IsProtectedRenderer(renderer.gameObject);
 
             // Unload materials and textures.
             foreach (Material material in renderer.sharedMaterials)
