@@ -39,7 +39,7 @@ jobs:
         run: dotnet build Fika-Plugin/Fika.Core/Fika.Core.csproj --configuration Release
 
       - name: Restore dependencies
-        run: dotnet restore Fika-Headless.slnx
+        run: dotnet restore Fika.Headless/Fika.Headless.csproj
 
       - name: Build the project
         run: dotnet build Fika.Headless/Fika.Headless.csproj --configuration ${{ inputs.build_type }} --no-restore --output output/ -p:FikaPlugins=${{ github.workspace }}/Fika-Plugin/Fika.Core/bin/Release
